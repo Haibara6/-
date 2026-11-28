@@ -7,9 +7,9 @@
 - [`SKILL.md`](SKILL.md)：六步主流程，包含范围裁剪、批量翻译、选择性严谨和结果写出规则。
 - [`USAGE.md`](USAGE.md)：完整调用步骤、输入输出、关键方法、限制与失败处理。
 - [`examples/minimal-example.md`](examples/minimal-example.md)：最小输入、调用方式与示意输出（仅示例，非正式案例结果）。
-- [`references/`](references/)：输出契约、分段、术语表、固定表达、命名实体、核验与异常处理规范。
+- [`references/`](references/)：输出契约、分段、术语表、固定表达、命名实体、核验、异常处理与增益证据规范。
 - [`assets/`](assets/)：双语段模板、术语表模板与 `result.json` 骨架。
-- [`scripts/`](scripts/)：六个仅依赖 Python 标准库的确定性校验脚本。
+- [`scripts/`](scripts/)：七个仅依赖 Python 标准库的脚本（六个校验 + 一个基线对照评测）。
 - [`tests/`](tests/)：最小回归测试与夹具，固化边界修复。
 
 ## 方法概览
@@ -18,7 +18,7 @@
 2. **段落完整**：建立段号清单，合并跨页/跨栏接续段，校验原文与译文段号一一对应；inventory 侧重复段一并判错。
 3. **术语稳定**：使用义项级术语表锁定译名，同形异义词按上下文分别处理；`translate` 术语空译名、非法 `retention`、列数错误等结构问题由脚本兜底。
 4. **选择性严谨**：每段保留定位、原文与译文；含否定、数字、公式、引用或义项消歧的高风险段必须说明译法依据。
-5. **量化核验**：自动汇总术语一致率、段落完整率、字面量保留率和关系保留率及失败明细，写入 `result.json.verification`；第六个脚本校验 `output_contract` 完备性与结果结构。
+5. **量化核验**：自动汇总术语一致率、段落完整率、字面量保留率和关系保留率及失败明细，写入 `result.json.verification`；第六个脚本校验 `output_contract` 完备性与结果结构；第七个脚本对基础 Agent 与 Skill 的 `result.json` 做同口径增益对照（见 `references/gain-evidence.md`）。
 
 ## 本地脚本校验
 
@@ -33,7 +33,7 @@ python3 scripts/build_verification.py --terms-report work/terms.report.json --se
 python3 scripts/check_contract.py --result result.json --case /input/case.json --json-out work/contract.report.json
 ```
 
-前四个脚本分别检查术语一致（含结构预检）、段落完整（含 inventory 侧重复）、字面量保留（图表/引用/作者-年份/关系符号为硬校验，复合单位/上标为软校验）和关系保留（否定/限定/因果/让步/指代五类，软校验）；第五个脚本生成可并入 `result.json` 的 `verification` 对象；第六个脚本校验契约字段与结构。回归测试：
+前四个脚本分别检查术语一致（含结构预检）、段落完整（含 inventory 侧重复）、字面量保留（图表/引用/作者-年份/关系符号为硬校验，复合单位/上标为软校验）和关系保留（否定/限定/因果/让步/指代五类，软校验）；第五个脚本生成可并入 `result.json` 的 `verification` 对象；第六个脚本校验契约字段与结构。第七个脚本 `compare_baseline.py` 对基础 Agent 与 Skill 两份 `result.json` 做同口径增益对照（口径见 `references/gain-evidence.md`），不参与常规管线。回归测试：
 
 ```bash
 python3 tests/run_checks.py

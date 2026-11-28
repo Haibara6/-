@@ -1,0 +1,17 @@
+{
+  "case_id": "baseline-demo",
+  "bilingual_segments": [
+    { "seg_id": "S1", "source": "The treatment did not reduce mortality.", "translation": "该治疗降低了死亡率。" }
+  ],
+  "term_table": {
+    "terms": [
+      { "source_term": "mortality", "canonical_translation": "死亡率", "retention": "translate" }
+    ]
+  },
+  "verification": {
+    "term_consistency": { "rate": 0.8 },
+    "segment_completeness": { "rate": 0.9 },
+    "literal_retention": { "rate": 0.85 },
+    "relation_retention": { "rate": 0.7 }
+  }
+}

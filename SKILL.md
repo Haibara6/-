@@ -29,6 +29,7 @@ description: 把真实科研论文（PDF）翻译成可核验的双语对照结�
 - 每段必填 `seg_id`、`location`、`page`、`kind`、`source`（逐字原文）、`translation`。这些字段不可降级。
 - **高风险段必须写 `rationale`**：含否定/限定、因果/让步、指代、数字/单位、公式、图表编号、引用标记（方括号数字 / 作者-年份 / 上标数字），或发生义项消歧、保留策略、OCR 不确定时，写明译法依据。普通直译段可省略 `rationale`；译不准处必须写 `uncertain` 并标 `【待核】`。
 - 否定、限定、数字、单位、公式、图表编号和引用标记不得因通顺而改写；命中保护清单的实体原样保留。指代（this/these、该/其）、因果（because/therefore、导致/因此）、让步与转折（although/however、虽然/然而）须在译文中**仍被表达**，不得因意译丢失；`scripts/check_relations.py` 会做类别级软校验。
+- **指代消解与关系句式**：`this/these/that/it/they` 指代对象在中文里不明时显式补出所指（如 `this` → “该方法”、`the former/latter` → “前者/后者”），不留悬空代词。固定句式按约定译法：`not A but B` → “不是 A 而是 B”、`not only … but also` → “不仅……而且”、`either A or B` → “要么 A 要么 B”、`no more than` → “不超过/至多”、`no less than` → “不低于/至少”、`respectively` → “分别”。
 
 ### 4. 跑脚本，生成量化核验报告
 
@@ -54,6 +55,7 @@ python3 scripts/build_verification.py --terms-report work/terms.report.json --se
 - 把 `work/verification.json` **原样并入 `verification`**，不要只写“已检查”；`term_table` 不另写 `consistency_report`。
 - 先写骨架，再分批填充 `bilingual_segments`（每批控制在单次响应 16384 token 以内），避免一次性输出超限；`sources` 记录 `extractor/renderer/ocr/ocr_confidence/version`。
 - 写完后运行 `python3 scripts/check_contract.py --result /app/output/result.json [--case /input/case.json]`；契约字段缺失、段字段缺失或 `success` 与硬校验不一致时返回非零，修正后重跑。
+- 平台若提供基础 Agent 的 `result.json`，运行 `python3 scripts/compare_baseline.py --baseline <base> --skill /app/output/result.json --out work/comparison.json` 生成增益对照表，公平对照口径见 `references/gain-evidence.md`；无基线时跳过，不伪造对照数字。
 - `success` 仅当范围内每段均有原文与译文、`segment_completeness.exact=true`、`all_hard_checks_pass=true`、`check_contract.py` 通过且无未解决的 `fail`；否则用 `partial`，在 `limits.untranslated` 列明剩余段号。材料不可读用 `unable`。
 - 绝不编造原文、运行日志或分数。
 
@@ -70,7 +72,7 @@ python3 scripts/build_verification.py --terms-report work/terms.report.json --se
 
 ## 提交前自查
 
-1. frontmatter 仅含 `name`/`description`；六个脚本 `--help` 可运行，失败返回非零；`python3 tests/run_checks.py` 通过。
+1. frontmatter 仅含 `name`/`description`；七个脚本 `--help` 可运行，失败返回非零；`python3 tests/run_checks.py` 通过。
 2. 资源 ≤50 个、每个 ≤500KB、合计 ≤2MB，无符号链接、无密钥。
 3. `result.json` 可解析，`case_id`、`scope`、`source_language`、`target_language` 与契约字段均在顶层，`scope` 与任务范围一致。
 4. 每段必填字段齐全，高风险段有 `rationale`，`verification` 含术语一致率、段落完整率、字面量保留率、关系保留率四个量化指标与失败明细而非空字符串。

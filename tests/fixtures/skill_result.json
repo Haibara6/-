@@ -1,0 +1,19 @@
+{
+  "case_id": "baseline-demo",
+  "bilingual_segments": [
+    { "seg_id": "S1", "source": "The treatment did not reduce mortality.", "translation": "该治疗未降低死亡率。" },
+    { "seg_id": "S2", "source": "The effect was significant.", "translation": "该效应是显著的。" }
+  ],
+  "term_table": {
+    "terms": [
+      { "source_term": "mortality", "canonical_translation": "死亡率", "retention": "translate" },
+      { "source_term": "significant", "canonical_translation": "显著的", "retention": "translate" }
+    ]
+  },
+  "verification": {
+    "term_consistency": { "rate": 1.0 },
+    "segment_completeness": { "rate": 1.0 },
+    "literal_retention": { "rate": 1.0 },
+    "relation_retention": { "rate": 1.0 }
+  }
+}

@@ -28,6 +28,8 @@
    python3 <skill>/scripts/check_contract.py --result /app/output/result.json --case /input/case.json
    ```
 
+   平台若提供基础 Agent 的 `result.json`，用 `compare_baseline.py` 生成增益对照表，公平对照口径见 `references/gain-evidence.md`；无基线时跳过。
+
 ## 输入输出
 
 - 输入：`case.json`、`task.md`、论文 PDF（可能为扫描件/LaTeX/混合）。
@@ -52,4 +54,4 @@
 
 ## 自查方法
 
-`SKILL.md` frontmatter 仅 name/description；六个脚本 `--help` 可跑、失败非零退出；`python3 tests/run_checks.py` 通过；文件 ≤50 个/≤500KB/≤2MB，无 symlink/密钥；`result.json` 可解析且含 `case_id`、`scope`、`source_language`、`target_language` 与顶层契约字段；`verification` 含四个量化对象与失败明细。
+`SKILL.md` frontmatter 仅 name/description；七个脚本 `--help` 可跑、失败非零退出；`python3 tests/run_checks.py` 通过；文件 ≤50 个/≤500KB/≤2MB，无 symlink/密钥；`result.json` 可解析且含 `case_id`、`scope`、`source_language`、`target_language` 与顶层契约字段；`verification` 含四个量化对象与失败明细。

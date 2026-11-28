@@ -107,6 +107,17 @@ def run_relations(fixture):
         )
 
 
+def run_compare(baseline, skill):
+    with _TempDir() as td:
+        out = td / "report.json"
+        return _run(
+            [sys.executable, str(SCRIPTS / "compare_baseline.py"),
+             "--baseline", str(FIXTURES / baseline),
+             "--skill", str(FIXTURES / skill), "--out", str(out)],
+            out,
+        )
+
+
 class LiteralChecks(unittest.TestCase):
     def test_hard_bad(self):
         code, report = run_literals("literal_hard_bad.json")
@@ -194,6 +205,16 @@ class RelationChecks(unittest.TestCase):
         neg = [w for w in report["warn_items"] if w["category"] == "negation"]
         self.assertTrue(neg)
         self.assertEqual(neg[0]["seg_id"], "R3")
+
+
+class CompareBaselineChecks(unittest.TestCase):
+    def test_gain_delta(self):
+        code, report = run_compare("baseline_result.json", "skill_result.json")
+        self.assertEqual(code, 0)
+        self.assertEqual(report["delta"]["term_consistency_rate"], 0.2)
+        self.assertEqual(report["delta"]["segment_completeness_rate"], 0.1)
+        self.assertEqual(report["skill"]["bilingual_segments"], 2)
+        self.assertEqual(report["skill"]["term_entries"], 2)
 
 
 if __name__ == "__main__":

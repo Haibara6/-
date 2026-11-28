@@ -50,8 +50,9 @@
 13. **契约与结构校验**：新增 `check_contract.py` 逐项断言 `output_contract` 字段在 `result.json` 顶层存在并按类型填值，同时检查每段六个必填字段、无重复 `seg_id`、`seg_id` 引用悬空与 `success` 状态一致性。
 14. **语言声明与元数据 kind**：`result.json` 顶层声明 `source_language`/`target_language`；inventory 新增 `authors/affiliation/doi/journal/keywords` 元数据 kind，`reference` 重新定义为“正文内引文标记”。
 15. **关系保留软校验**：新增 `check_relations.py`，对**否定、限定与数量、因果、让步与转折、指代与指示**五类关系做“原文出现、译文是否仍表达对应中文关系词”的类别级软校验，未命中只进 `human_confirm` 不阻断 `success`；`build_verification.py` 汇总为 `verification.relation_retention`。清单漏建图题/表头/公式/脚注等于静默漏译，`SKILL.md` 与 `segmentation.md` 已把“范围内每种可见要素必须建段”改为硬要求。
+16. **基线对照与增益证据**：新增 `compare_baseline.py`，对基础 Agent 与 Skill 两份 `result.json` 的术语一致率、段落完整率、字面量保留率、关系保留率做同口径 delta 计算；`references/gain-evidence.md` 规定公平对照口径、效率增益量化口径与创新价值边界。`check_literals.py` 单位词典补齐 `mg/kg`、`μg/kg`、`mg/kg/day`、`IU/mL`、`U/mL`、`CFU/mL`、`rpm`。
 
-上述新增检查由 `tests/run_checks.py` 与 `tests/fixtures/` 固化，本地已逐项通过（区间引用、多图编号、Unicode 负号、作者-年份、`~≈`、上标数字、复合单位、单位误报、空译文、retention、inventory 重复、关系保留、契约完备性、seg_id 悬空）。
+上述新增检查由 `tests/run_checks.py` 与 `tests/fixtures/` 固化，本地已逐项通过（区间引用、多图编号、Unicode 负号、作者-年份、`~≈`、上标数字、复合单位、单位误报、空译文、retention、inventory 重复、关系保留、基线对照、契约完备性、seg_id 悬空）。
 
 ## 本地复现命令
 
@@ -67,7 +68,7 @@ python3 scripts/check_contract.py --result result.json --case /input/case.json -
 python3 tests/run_checks.py
 ```
 
-前四个脚本发现硬错误时返回非零（关系脚本为软校验，始终返回 0）；第五个脚本生成量化 `verification.json`；第六个脚本校验契约与结构；`tests/run_checks.py` 防回归。
+前四个脚本发现硬错误时返回非零（关系脚本为软校验，始终返回 0）；第五个脚本生成量化 `verification.json`；第六个脚本校验契约与结构；`tests/run_checks.py` 防回归。第七个脚本 `compare_baseline.py` 做基线对照（需基础 Agent 与 Skill 两份 `result.json`，口径见 `references/gain-evidence.md`），不参与常规管线。
 
 ## 限制
 
